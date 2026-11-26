@@ -65,4 +65,9 @@ void	simple_sort(t_push_swap *stack);
 int		get_rank(t_stack *a, int i);
 int		compute_ranks(t_stack *a);
 int		int_sqrt(int n);
+int		is_sorted(t_stack lst);
+int		count_options(char **lst);
+int		init_valid(int count, int index);
+int		satoi(char *str, int *result);
+
 #endif

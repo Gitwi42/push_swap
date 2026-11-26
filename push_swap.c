@@ -26,7 +26,7 @@ static int	checkoverflow(long nb, int next, int isnegative)
 	return (1);
 }
 
-static int	satoi(char *str, int *result)
+int	satoi(char *str, int *result)
 {
 	int		i;
 	int		isnegative;
@@ -54,16 +54,16 @@ static int	satoi(char *str, int *result)
 	return (1);
 }
 
-static int	fillstack(int *data, int size, char **argv)
+static int	fillstack(int *data, int size, char **argv, int options)
 {
 	int	i;
 	int	j;
 	int	value;
 
 	i = 0;
-	while (i < size)
+	while (i < size - options)
 	{
-		if (!satoi(argv[i + 1], &value))
+		if (!satoi(argv[i + 1 + options], &value))
 			return (0);
 		j = 0;
 		while (j < i)
@@ -77,30 +77,39 @@ static int	fillstack(int *data, int size, char **argv)
 	return (1);
 }
 
+static int	init_stack(t_push_swap *stack, int argc, int options)
+{
+	if (argc - 1 == options)
+		return (0);
+	(*stack).a.data = malloc (sizeof (int) * (argc - 1 - options));
+	if (!(*stack).a.data)
+		return (0);
+	(*stack).b.data = malloc (sizeof (int) * (argc - 1 - options));
+	if (!(*stack).b.data)
+	{
+		free((*stack).a.data);
+		return (0);
+	}
+	(*stack).a.size = argc - 1 - options;
+	(*stack).b.size = 0;
+	return (1);
+}
+
 int	main(int argc, char **argv)
 {
 	t_push_swap	stack;
 	t_config	config;
+	int			options;
 
+	options = count_options(argv);
+	if (options == -1)
+		return (write(2, "Error\n", 6), 0);
 	if (argc < 2)
 		return (0);
 	init_config(&config);
-	stack.a.data = malloc (sizeof (int) * (argc - 1));
-	if (!stack.a.data)
+	if (init_stack(&stack, argc, options) == 0)
 		return (0);
-	stack.b.data = malloc (sizeof (int) * (argc - 1));
-	if (!stack.b.data)
-	{
-		free(stack.a.data);
-		return (0);
-	}
-	stack.a.size = argc - 1;
-	stack.b.size = 0;
-	if (fillstack(stack.a.data, argc - 1, argv) == 0)
-	{
-		write(2, "Error\n", 6);
-		free(stack.a.data);
-		free(stack.b.data);
-		return (0);
-	}
+	if (fillstack(stack.a.data, argc - 1, argv, options) == 0)
+		return (write(2, "Error\n", 6),
+			free(stack.a.data), free(stack.b.data), 0);
 }
