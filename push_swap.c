@@ -6,7 +6,7 @@
 /*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 03:01:04 by mhinojos          #+#    #+#             */
-/*   Updated: 2026/11/27 09:23:40 by lcamp            ###   ########.fr       */
+/*   Updated: 2026/11/27 10:00:00 by lcamp            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,16 +54,16 @@ int	satoi(char *str, int *result)
 	return (1);
 }
 
-static int	fillstack(int *data, int size, char **argv, int options)
+static int	fillstack(int *data, int size, char **argv, int start)
 {
 	int	i;
 	int	j;
 	int	value;
 
 	i = 0;
-	while (i < size - options)
+	while (i < size - start)
 	{
-		if (!satoi(argv[i + 1 + options], &value))
+		if (!satoi(argv[start + i], &value))
 			return (0);
 		j = 0;
 		while (j < i)
@@ -77,20 +77,20 @@ static int	fillstack(int *data, int size, char **argv, int options)
 	return (1);
 }
 
-static int	init_stack(t_push_swap *stack, int argc, int options)
+static int	init_stack(t_push_swap *stack, int argc, int start)
 {
-	if (argc - 1 == options)
+	if (start == argc)
 		return (0);
-	(*stack).a.data = malloc (sizeof (int) * (argc - 1 - options));
+	(*stack).a.data = malloc (sizeof (int) * (argc - start));
 	if (!(*stack).a.data)
 		return (0);
-	(*stack).b.data = malloc (sizeof (int) * (argc - 1 - options));
+	(*stack).b.data = malloc (sizeof (int) * (argc - start));
 	if (!(*stack).b.data)
 	{
 		free((*stack).a.data);
 		return (0);
 	}
-	(*stack).a.size = argc - 1 - options;
+	(*stack).a.size = argc - start;
 	(*stack).b.size = 0;
 	return (1);
 }
@@ -111,7 +111,7 @@ int	main(int argc, char **argv)
 	start = skip_flags(argc, argv, &config);
 	if (init_stack(&stack, argc, start) == 0)
 		return (0);
-	if (fillstack(stack.a.data, argc - 1, argv, start) == 0)
+	if (fillstack(stack.a.data, argc, argv, start) == 0)
 		return (write(2, "Error\n", 6),
 			free(stack.a.data), free(stack.b.data), 0);
 }

@@ -15,7 +15,7 @@ Les 21 tests d’opérations ont réussi lors d’une vérification antérieure.
 
 ## 2. Parsing et gestion des arguments
 
-`main` appelle désormais `count_options()`. `init_stack()` dimensionne les piles d’après le nombre d’arguments restants et `fillstack()` commence après les options. `count_options()` prévoit un sélecteur et `--bench` dans les deux ordres. La configuration est initialisée aux valeurs par défaut et les options lues ne lui sont pas encore appliquées.
+`main` appelle `count_options()` pour valider les options, initialise la configuration avec ses valeurs par défaut, puis appelle `skip_flags()` pour appliquer les options et trouver le premier nombre. `init_stack()` et `fillstack()` utilisent cet index pour traiter les nombres après les options. `count_options()` accepte un sélecteur et `--bench` dans les deux ordres.
 
 - [x] Vérifier que les arguments sont des entiers
 - [x] Gérer les signes + et -
@@ -26,7 +26,7 @@ Les 21 tests d’opérations ont réussi lors d’une vérification antérieure.
 - [x] Reconnaître les quatre sélecteurs dans les fonctions de configuration
 - [x] Déclarer `count_options()` dans le header et retirer `static` de `satoi()`
 - [x] Déclarer `satoi()` dans le header et vérifier la compilation du code actuel
-- [ ] Appliquer les options lues à la configuration dans `main`
+- [x] Appliquer les options lues à la configuration dans `main`
 - [x] Vérifier que les options en tête sont exclues du parsing des nombres
 - [x] Vérifier que le parsing accepte `--bench` avec chaque sélecteur dans les deux ordres
 - [x] Vérifier que l’exécutable rejette un argument vide et une option inconnue
