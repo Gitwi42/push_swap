@@ -6,12 +6,13 @@
 /*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/31 14:05:38 by lcamp             #+#    #+#             */
-/*   Updated: 2026/11/27 23:05:56 by lcamp            ###   ########.fr       */
+/*   Updated: 2026/11/28 00:01:36 by lcamp            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "push_swap.h"
 
+/* Renvoie le nombre de valeurs plus petites que data[i] (son rang). */
 int	get_rank(t_stack *a, int i)
 {
 	int	rank;
@@ -28,6 +29,7 @@ int	get_rank(t_stack *a, int i)
 	return (rank);
 }
 
+/* Remplace chaque valeur de la pile par son rang (0 a n-1). */
 int	compute_ranks(t_stack *a)
 {
 	int	*ranks;
@@ -52,6 +54,7 @@ int	compute_ranks(t_stack *a)
 	return (1);
 }
 
+/* Racine carree entiere de n (plus grand k tel que k * k <= n). */
 int	int_sqrt(int n)
 {
 	int	j;
@@ -62,6 +65,7 @@ int	int_sqrt(int n)
 	return (j);
 }
 
+/* Taille d'un chunk : environ sqrt(n), arrondie vers le haut, minimum 1. */
 int get_chunk_size(int n)
 {
 	int	nb_chunks;

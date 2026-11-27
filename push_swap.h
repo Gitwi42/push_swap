@@ -6,7 +6,7 @@
 /*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 03:04:45 by mhinojos          #+#    #+#             */
-/*   Updated: 2026/11/27 23:57:08 by lcamp            ###   ########.fr       */
+/*   Updated: 2026/11/28 00:10:40 by lcamp            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,11 +66,14 @@ int		get_rank(t_stack *a, int i);
 int		compute_ranks(t_stack *a);
 int		int_sqrt(int n);
 int		get_chunk_size(int n);
-int	find_in_chunk(t_stack *a, int chunk, int chunk_size);
+int		find_in_chunk(t_stack *a, int chunk, int chunk_size);
 void	push_chunk(t_push_swap *stack, int chunk, int chunk_size);
 void	push_all_chunks(t_push_swap *stack, int chunk_size);
 int		find_max_index(t_stack *a);
 void	rotate_to_top_b(t_push_swap *stack, int p);
+void	pull_back(t_push_swap *stack);
+int		medium_sort(t_push_swap *stack);
+int		run_strategy(t_push_swap *stack, t_config *config);
 int		is_sorted(t_stack lst);
 int		count_options(char **lst);
 int		init_valid(int count, int index);
