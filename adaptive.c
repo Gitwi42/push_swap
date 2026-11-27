@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   adaptive.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mhinojos <mhinojos@student.42lausanne.c    +#+  +:+       +#+        */
+/*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/31 14:05:29 by lcamp             #+#    #+#             */
-/*   Updated: 2026/11/12 01:43:51 by mhinojos         ###   ########.fr       */
+/*   Updated: 2026/11/27 22:50:04 by lcamp            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,5 @@ t_algo	dispatch_algo(double disorder, t_algo algo)
 		return (ALGO_SIMPLE);
 	if (disorder < 0.5)
 		return (ALGO_MEDIUM);
-	else
-		return (ALGO_COMPLEX);
+	return (ALGO_COMPLEX);
 }

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   medium.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mhinojos <mhinojos@student.42lausanne.c    +#+  +:+       +#+        */
+/*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/31 14:05:38 by lcamp             #+#    #+#             */
-/*   Updated: 2026/11/12 01:51:08 by mhinojos         ###   ########.fr       */
+/*   Updated: 2026/11/27 23:05:56 by lcamp            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,4 +60,14 @@ int	int_sqrt(int n)
 	while (((j + 1) * (j + 1)) <= n)
 		j++;
 	return (j);
+}
+
+int get_chunk_size(int n)
+{
+	int	nb_chunks;
+
+	nb_chunks = int_sqrt(n);
+	if (nb_chunks == 0)
+		return (1);
+	return ((n + nb_chunks - 1) / nb_chunks);
 }
