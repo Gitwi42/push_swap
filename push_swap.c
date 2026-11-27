@@ -6,7 +6,7 @@
 /*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 03:01:04 by mhinojos          #+#    #+#             */
-/*   Updated: 2026/11/27 10:00:00 by lcamp            ###   ########.fr       */
+/*   Updated: 2026/11/27 11:04:02 by lcamp            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -114,4 +114,9 @@ int	main(int argc, char **argv)
 	if (fillstack(stack.a.data, argc, argv, start) == 0)
 		return (write(2, "Error\n", 6),
 			free(stack.a.data), free(stack.b.data), 0);
+	if (!is_sorted(stack.a) && config.algo == ALGO_SIMPLE)
+		simple_sort(&stack);
+	free(stack.a.data);
+	free(stack.b.data);
+	return (0);
 }
