@@ -6,7 +6,7 @@
 /*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 03:01:04 by mhinojos          #+#    #+#             */
-/*   Updated: 2026/11/27 09:21:00 by lcamp            ###   ########.fr       */
+/*   Updated: 2026/11/27 09:23:40 by lcamp            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -105,14 +105,13 @@ int	main(int argc, char **argv)
 	if (argc < 2)
 		return (0);
 	init_config(&config);
-
 	options = count_options(argv);
 	if (options == -1)
 		return (write(2, "Error\n", 6), 0);
 	start = skip_flags(argc, argv, &config);
-	if (init_stack(&stack, argc, options) == 0)
+	if (init_stack(&stack, argc, start) == 0)
 		return (0);
-	if (fillstack(stack.a.data, argc - 1, argv, options) == 0)
+	if (fillstack(stack.a.data, argc - 1, argv, start) == 0)
 		return (write(2, "Error\n", 6),
 			free(stack.a.data), free(stack.b.data), 0);
 }
