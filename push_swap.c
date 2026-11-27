@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   push_swap.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: mhinojos <mhinojos@student.42lausanne.c    +#+  +:+       +#+        */
+/*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 03:01:04 by mhinojos          #+#    #+#             */
-/*   Updated: 2026/11/12 01:48:46 by mhinojos         ###   ########.fr       */
+/*   Updated: 2026/11/27 09:21:00 by lcamp            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -100,13 +100,16 @@ int	main(int argc, char **argv)
 	t_push_swap	stack;
 	t_config	config;
 	int			options;
+	int			start;
+
+	if (argc < 2)
+		return (0);
+	init_config(&config);
 
 	options = count_options(argv);
 	if (options == -1)
 		return (write(2, "Error\n", 6), 0);
-	if (argc < 2)
-		return (0);
-	init_config(&config);
+	start = skip_flags(argc, argv, &config);
 	if (init_stack(&stack, argc, options) == 0)
 		return (0);
 	if (fillstack(stack.a.data, argc - 1, argv, options) == 0)
