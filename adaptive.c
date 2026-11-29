@@ -37,7 +37,7 @@ int	run_strategy(t_push_swap *stack, t_config *config)
 		simple_sort(stack);
 	else if (algo == ALGO_MEDIUM)
 		return (medium_sort(stack));
-	//else if (algo == ALGO_COMPLEX)
-		//return (complex_sort(stack));
+	else if (algo == ALGO_COMPLEX)
+		return (radix(stack));
 	return (1);
 }

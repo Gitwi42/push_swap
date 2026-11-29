@@ -78,5 +78,6 @@ int		is_sorted(t_stack lst);
 int		count_options(char **lst);
 int		init_valid(int count, int index);
 int		satoi(char *str, int *result);
+int		radix(t_push_swap *stack);
 
 #endif

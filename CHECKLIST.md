@@ -1,6 +1,8 @@
 # Checklist push_swap
 
-Dernière vérification le 26 novembre 2026. Le code actuel compile avec `-Wall -Wextra -Werror`. Les 23 tests de parsing passent. Après validation des nombres, `main` quitte sans lancer de tri. `./push_swap 2 1` ne produit aucune instruction.
+Dernière vérification le 29 novembre 2026. Le tri complexe est appelé sous le nom `radix()` et utilise les opérations `ps_pb()`, `ps_ra()` et `ps_pa()`. La compilation échoue encore dans `adaptive.c` car le prototype `int radix(t_push_swap *stack);` manque dans `push_swap.h`.
+
+Avec ce seul prototype ajouté dans une copie temporaire, le projet compile et les 960 exécutions de tri ont repassé le simulateur. Celui-ci a rejoué les instructions et vérifié que A était triée et B vide. Les 15 cas de parsing ont été validés lors du contrôle précédent. Le checker officiel reste à passer.
 
 ## 1. Fondations du projet
 - [x] Créer le Makefile
@@ -15,7 +17,7 @@ Les 21 tests d’opérations ont réussi lors d’une vérification antérieure.
 
 ## 2. Parsing et gestion des arguments
 
-`main` appelle désormais `count_options()`. `init_stack()` dimensionne les piles d’après le nombre d’arguments restants et `fillstack()` commence après les options. `count_options()` prévoit un sélecteur et `--bench` dans les deux ordres. La configuration est initialisée aux valeurs par défaut et les options lues ne lui sont pas encore appliquées.
+`count_options()` valide la position et la combinaison des options, puis `skip_flags()` applique ces options à la configuration. `fillstack()` lit les nombres à partir de l’indice renvoyé.
 
 - [x] Vérifier que les arguments sont des entiers
 - [x] Gérer les signes + et -
@@ -25,8 +27,8 @@ Les 21 tests d’opérations ont réussi lors d’une vérification antérieure.
 - [x] Gérer l'absence d'arguments sans affichage
 - [x] Reconnaître les quatre sélecteurs dans les fonctions de configuration
 - [x] Déclarer `count_options()` dans le header et retirer `static` de `satoi()`
-- [x] Déclarer `satoi()` dans le header et vérifier la compilation du code actuel
-- [ ] Appliquer les options lues à la configuration dans `main`
+- [x] Déclarer `satoi()` dans le header
+- [x] Appliquer les options lues à la configuration dans `main` via `skip_flags()`
 - [x] Vérifier que les options en tête sont exclues du parsing des nombres
 - [x] Vérifier que le parsing accepte `--bench` avec chaque sélecteur dans les deux ordres
 - [x] Vérifier que l’exécutable rejette un argument vide et une option inconnue
@@ -34,8 +36,8 @@ Les 21 tests d’opérations ont réussi lors d’une vérification antérieure.
 
 ## 3. Fonctions utilitaires
 - [x] Créer une fonction is_sorted()
-- [ ] Éviter les opérations si la pile est déjà triée
-- [ ] Centraliser la libération de la mémoire, y compris sur le chemin où les arguments sont valides
+- [x] Éviter les opérations si la pile est déjà triée
+- [x] Libérer les deux piles après le tri et en cas d’arguments invalides
 - [x] Implémenter la conversion des valeurs en rangs
 - [x] Implémenter la racine carrée entière
 - [x] Tester `is_sorted()` sur une pile vide, un singleton, une pile triée et une pile non triée
@@ -46,23 +48,25 @@ Les 21 tests d’opérations ont réussi lors d’une vérification antérieure.
 - [x] Choisir entre ra et rra selon le chemin le plus court
 - [x] Envoyer les minimums dans B
 - [x] Remettre les éléments dans A
-- [ ] Intégrer `simple_sort()` dans `main` après validation des arguments
+- [x] Lancer `simple_sort()` via `run_strategy()` après validation des arguments
 - [ ] Tester le tri simple avec le checker
 - [ ] Optimiser les opérations inutiles
 
 ## 5. Algorithme Medium — O(n√n)
-- [ ] Choisir la stratégie de tri (chunks, par exemple)
-- [ ] Déterminer la taille des chunks
-- [ ] Implémenter la répartition des éléments dans B
-- [ ] Implémenter la reconstruction de A dans le bon ordre
-- [ ] Intégrer medium_sort()
+- [x] Choisir la stratégie de tri par chunks
+- [x] Déterminer la taille des chunks à partir de la racine carrée du nombre d’éléments
+- [x] Implémenter la répartition des éléments dans B
+- [x] Implémenter la reconstruction de A en remontant les maximums de B
+- [x] Appeler `medium_sort()` depuis `run_strategy()`
 - [ ] Vérifier la complexité en nombre d'opérations
 - [ ] Tester avec le checker
 
 ## 6. Algorithme Complex — O(n log n)
-- [ ] Choisir la stratégie de tri (radix, par exemple)
-- [ ] Implémenter l'algorithme
-- [ ] Intégrer complex_sort()
+- [x] Choisir le tri radix binaire
+- [x] Écrire les passes du radix binaire sur les rangs
+- [x] Appeler `radix()` depuis `run_strategy()`
+- [x] Déclarer `radix()` dans `push_swap.h`
+- [x] Utiliser `ps_pb()`, `ps_ra()` et `ps_pa()` dans le radix
 - [ ] Vérifier la complexité en nombre d'opérations
 - [ ] Tester avec le checker
 
@@ -70,11 +74,11 @@ Les 21 tests d’opérations ont réussi lors d’une vérification antérieure.
 - [x] Implémenter compute_disorder()
 - [x] Définir les trois plages de désordre avec les seuils de 20 % et 50 %
 - [x] Implémenter dispatch_algo()
-- [ ] Calculer le désordre avant toute opération
+- [x] Calculer le désordre avant toute opération quand un tri est nécessaire
 - [x] Vérifier le calcul pour 0 ou 1 élément
-- [ ] Exécuter réellement l'algorithme sélectionné
+- [ ] Valider les trois branches du mode adaptatif sur le dépôt une fois la compilation rétablie
 - [x] Initialiser la configuration en mode adaptatif
-- [ ] Utiliser le mode adaptatif par défaut dans le parcours de tri
+- [x] Utiliser le mode adaptatif par défaut dans le parcours de tri
 - [x] Tester les limites des seuils (20 % et 50 %) en appelant `dispatch_algo()` directement
 - [ ] Tester les quatre sélecteurs sur différentes tailles et différents désordres
 
@@ -91,9 +95,9 @@ Les 21 tests d’opérations ont réussi lors d’une vérification antérieure.
 - [ ] Vérifier que le benchmark ne s'affiche pas sans --bench
 
 ## 9. Optimisation et performances
-- [ ] Tester les piles de 2 éléments
-- [ ] Tester toutes les permutations de 3 éléments
-- [ ] Tester les piles de 4 et 5 éléments
+- [x] Tester dans la copie les deux permutations de 2 éléments
+- [x] Tester dans la copie toutes les permutations de 3 éléments
+- [x] Tester dans la copie toutes les permutations de 4 et 5 éléments
 - [ ] Optimiser les petits tris si nécessaire
 - [ ] Trier 100 nombres en moins de 2 000 opérations
 - [ ] Trier 500 nombres en moins de 12 000 opérations
@@ -101,8 +105,11 @@ Les 21 tests d’opérations ont réussi lors d’une vérification antérieure.
 - [ ] Essayer d'atteindre les seuils d'excellente performance
 - [ ] Effectuer plusieurs centaines de tests aléatoires
 
+Sur 20 entrées aléatoires par taille, le mode par défaut a utilisé 780 à 1 084 opérations pour 100 nombres et 6 784 à 8 232 pour 500. Le mode simple a utilisé 31 308 à 33 441 opérations sur 500 nombres. Ces mesures viennent de la copie temporaire.
+
 ## 10. Vérifications finales
 - [ ] Passer la Norminette sur tout le projet
+- [ ] Compiler et rejouer les tests sur le dépôt après ajout du prototype de `radix()`
 - [ ] Vérifier les fuites mémoire avec Valgrind
 - [ ] Vérifier les échecs de malloc
 - [ ] Vérifier l'absence de segmentation fault

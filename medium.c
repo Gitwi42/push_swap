@@ -66,7 +66,7 @@ int	int_sqrt(int n)
 }
 
 /* Taille d'un chunk : environ sqrt(n), arrondie vers le haut, minimum 1. */
-int get_chunk_size(int n)
+int	get_chunk_size(int n)
 {
 	int	nb_chunks;
 

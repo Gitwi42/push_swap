@@ -12,7 +12,8 @@
 
 #include "push_swap.h"
 
-/* Position du premier element de a appartenant au chunk, ou -1 s'il n'y en a plus. */
+/* Position du premier element de a appartenant au chunk,
+ou -1 s'il n'y en a plus. */
 int	find_in_chunk(t_stack *a, int chunk, int chunk_size)
 {
 	int	i;
@@ -99,4 +100,3 @@ void	rotate_to_top_b(t_push_swap *stack, int p)
 		}
 	}
 }
-
