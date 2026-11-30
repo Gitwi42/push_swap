@@ -37,10 +37,28 @@ typedef struct s_stack
 	int	size;
 }	t_stack;
 
+typedef struct s_bench
+{
+	int		sa;
+	int		sb;
+	int		ss;
+	int		pa;
+	int		pb;
+	int		ra;
+	int		rb;
+	int		rr;
+	int		rra;
+	int		rrb;
+	int		rrr;
+	double	disorder;
+	t_algo	algo;
+}	t_bench;
+
 typedef struct s_push_swap
 {
 	t_stack	a;
 	t_stack	b;
+	t_bench	bench;
 }	t_push_swap;
 
 void	ps_sa(t_push_swap *stack);
@@ -55,6 +73,7 @@ void	ps_rra(t_push_swap *stack);
 void	ps_rrb(t_push_swap *stack);
 void	ps_rrr(t_push_swap *stack);
 void	init_config(t_config *config);
+void	init_bench(t_push_swap *a);
 int		parse_flag(char *arg, t_config *config);
 int		skip_flags(int argc, char **argv, t_config *config);
 t_algo	dispatch_algo(double disorder, t_algo algo);

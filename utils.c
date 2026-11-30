@@ -74,3 +74,8 @@ int	count_options(char **lst)
 		return (count - 1);
 	return (count);
 }
+
+void	init_bench(t_push_swap *a)
+{
+	ft_bzero(&a->bench, sizeof(a->bench));
+}

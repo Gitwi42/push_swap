@@ -105,6 +105,7 @@ int	main(int argc, char **argv)
 	if (argc < 2)
 		return (0);
 	init_config(&config);
+	init_bench(&stack);
 	options = count_options(argv);
 	if (options == -1)
 		return (write(2, "Error\n", 6), 0);

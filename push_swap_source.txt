@@ -1,0 +1,1138 @@
+
+========== ./config.c ==========
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   config.c                                           :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: mhinojos <mhinojos@student.42lausanne.c    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/10/31 04:20:17 by lcamp             #+#    #+#             */
+/*   Updated: 2026/11/12 01:40:47 by mhinojos         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "push_swap.h"
+
+void	init_config(t_config *config)
+{
+	config->algo = ALGO_ADAPTIVE;
+	config->bench = 0;
+}
+
+int	parse_flag(char *arg, t_config *config)
+{
+	if (ft_strncmp(arg, "--simple", 9) == 0)
+		config->algo = ALGO_SIMPLE;
+	else if (ft_strncmp(arg, "--medium", 9) == 0)
+		config->algo = ALGO_MEDIUM;
+	else if (ft_strncmp(arg, "--complex", 10) == 0)
+		config->algo = ALGO_COMPLEX;
+	else if (ft_strncmp(arg, "--adaptive", 11) == 0)
+		config->algo = ALGO_ADAPTIVE;
+	else if (ft_strncmp(arg, "--bench", 8) == 0)
+		config->bench = 1;
+	else
+		return (0);
+	return (1);
+}
+
+//le skip te donne direct la position de ton premier chiffre,
+// il skip le nom du fichier et tous les flags
+int	skip_flags(int argc, char **argv, t_config *config)
+{
+	int	i;
+
+	i = 1;
+	while (i < argc && parse_flag(argv[i], config))
+		i++;
+	return (i);
+}
+
+========== ./complex.c ==========
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   complex.c                                          :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/10/31 14:05:32 by lcamp             #+#    #+#             */
+/*   Updated: 2026/11/27 10:21:07 by lcamp            ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "push_swap.h"
+
+static int	get_max_bits(int max)
+{
+	int	bits;
+
+	bits = 0;
+	while (max != 0)
+	{
+		max = max >> 1;
+		bits++;
+	}
+	return (bits);
+}
+
+int	radix(t_push_swap *stack)
+{
+	int	max_bit;
+	int	actual_bit;
+	int	count;
+	int	size;
+
+	actual_bit = 0;
+	size = stack->a.size;
+	max_bit = get_max_bits(size - 1);
+	if (compute_ranks(&stack->a) == 0)
+		return (0);
+	while (actual_bit < max_bit)
+	{
+		count = 0;
+		while (count++ < size)
+		{
+			if (((stack->a.data[0] >> actual_bit) & 1) == 0)
+				ps_pb(stack);
+			else
+				ps_ra(stack);
+		}
+		while (stack->b.size > 0)
+			ps_pa(stack);
+		actual_bit++;
+	}
+	return (1);
+}
+
+========== ./operation2.c ==========
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   operation2.c                                       :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/10/30 10:36:53 by mhinojos          #+#    #+#             */
+/*   Updated: 2026/10/31 06:36:32 by lcamp            ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "push_swap.h"
+
+void	ps_ra(t_push_swap *stack)
+{
+	int	temp;
+	int	i;
+
+	i = 0;
+	if (stack->a.size <= 1)
+		return ;
+	temp = stack->a.data[0];
+	while (i < stack->a.size - 1)
+	{
+		stack->a.data[i] = stack->a.data[i + 1];
+		i++;
+	}
+	stack->a.data[i] = temp;
+	write(1, "ra\n", 3);
+	stack->bench.ra++;
+}
+
+void	ps_rb(t_push_swap *stack)
+{
+	int	temp;
+	int	i;
+
+	i = 0;
+	if (stack->b.size <= 1)
+		return ;
+	temp = stack->b.data[0];
+	while (i < stack->b.size - 1)
+	{
+		stack->b.data[i] = stack->b.data[i + 1];
+		i++;
+	}
+	stack->b.data[i] = temp;
+	write(1, "rb\n", 3);
+	stack->bench.rb++;
+}
+
+static void	complete_rr(t_push_swap *stack)
+{
+	write(1, "rr\n", 3);
+	stack->bench.rr++;
+}
+
+void	ps_rr(t_push_swap *stack)
+{
+	int	temp;
+	int	i;
+	int	ok;
+
+	i = 0;
+	ok = 0;
+	if (stack->a.size > 1)
+	{
+		temp = stack->a.data[0];
+		while (i++ < stack->a.size - 1)
+			stack->a.data[i - 1] = stack->a.data[i];
+		stack->a.data[i - 1] = temp;
+		ok = 1;
+	}
+	i = 0;
+	if (stack->b.size > 1)
+	{
+		temp = stack->b.data[0];
+		while (i++ < stack->b.size - 1)
+			stack->b.data[i - 1] = stack->b.data[i];
+		stack->b.data[i - 1] = temp;
+		ok = 1;
+	}
+	if (ok == 1)
+		complete_rr(stack);
+}
+
+========== ./medium3.c ==========
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   medium3.c                                          :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/28 00:05:31 by lcamp             #+#    #+#             */
+/*   Updated: 2026/11/28 00:06:15 by lcamp            ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "push_swap.h"
+
+/* Phase 2 : remet tout b dans a, du plus grand au plus petit. */
+void	pull_back(t_push_swap *stack)
+{
+	int	p;
+
+	while (stack->b.size > 0)
+	{
+		p = find_max_index(&stack->b);
+		rotate_to_top_b(stack, p);
+		ps_pa(stack);
+	}
+}
+
+/* Tri medium : rangs, chunks vers b, puis retour dans a. */
+int	medium_sort(t_push_swap *stack)
+{
+	int	chunk_size;
+
+	if (!compute_ranks(&stack->a))
+		return (0);
+	chunk_size = get_chunk_size(stack->a.size);
+	push_all_chunks(stack, chunk_size);
+	pull_back(stack);
+	return (1);
+}
+
+========== ./disorder.c ==========
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   disorder.c                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: mhinojos <mhinojos@student.42lausanne.c    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/10/31 14:04:02 by lcamp             #+#    #+#             */
+/*   Updated: 2026/11/12 01:41:07 by mhinojos         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "push_swap.h"
+
+double	compute_disorder(t_stack *a)
+{
+	int	mistakes;
+	int	total_pairs;
+	int	i;
+	int	j;
+
+	mistakes = 0;
+	total_pairs = 0;
+	i = 0;
+	while (i < a->size)
+	{
+		j = i + 1;
+		while (j < a->size)
+		{
+			total_pairs++;
+			if (a->data[i] > a->data[j])
+				mistakes++;
+			j++;
+		}
+		i++;
+	}
+	if (total_pairs == 0)
+		return (0);
+	return ((double)mistakes / total_pairs);
+}
+
+========== ./Makefile ==========
+# **************************************************************************** #
+#                                                                              #
+#                                                         :::      ::::::::    #
+#    Makefile                                           :+:      :+:    :+:    #
+#                                                     +:+ +:+         +:+      #
+#    By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+         #
+#                                                 +#+#+#+#+#+   +#+            #
+#    Created: 2026/10/30 10:53:41 by mhinojos          #+#    #+#              #
+#    Updated: 2026/11/28 00:04:20 by lcamp            ###   ########.fr        #
+#                                                                              #
+# **************************************************************************** #
+
+NAME = push_swap
+
+SRCS = push_swap.c operation1.c operation2.c operation3.c \
+		simple.c utils.c medium.c medium2.c medium3.c disorder.c \
+		config.c adaptive.c complex.c
+
+OBJS = $(SRCS:.c=.o)
+
+FLAGS = -Wall -Wextra -Werror
+
+%.o: %.c
+	@cc $(FLAGS) -c $< -o $@
+
+all: $(NAME)
+
+libft/libft.a: $(wildcard libft/*.c) libft/libft.h
+	$(MAKE) -C libft
+
+$(NAME): $(OBJS) libft/libft.a
+	cc $(FLAGS) $(OBJS) libft/libft.a -o $(NAME)
+
+clean:
+	rm -f $(OBJS)
+	$(MAKE) -C libft clean
+
+fclean: clean
+	rm -f $(NAME) libft/libft.a
+
+re: fclean all
+
+.PHONY: all clean fclean re
+
+========== ./push_swap.h ==========
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   push_swap.h                                        :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/10/30 03:04:45 by mhinojos          #+#    #+#             */
+/*   Updated: 2026/11/28 00:10:40 by lcamp            ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#ifndef PUSH_SWAP_H
+# define PUSH_SWAP_H
+
+# include "libft/libft.h"
+# include <stdlib.h>
+# include <unistd.h>
+
+typedef enum e_algo
+{
+	ALGO_ADAPTIVE,
+	ALGO_SIMPLE,
+	ALGO_MEDIUM,
+	ALGO_COMPLEX,
+}	t_algo;
+
+typedef struct s_config
+{
+	t_algo	algo;
+	int		bench;
+}	t_config;
+
+typedef struct s_stack
+{
+	int	*data;
+	int	size;
+}	t_stack;
+
+typedef struct s_bench
+{
+	int	sa;
+	int	sb;
+	int	ss;
+	int	pa;
+	int	pb;
+	int	ra;
+	int	rb;
+	int	rr;
+	int	rra;
+	int	rrb;
+	int	rrr;
+}	t_bench;
+
+typedef struct s_push_swap
+{
+	t_stack	a;
+	t_stack	b;
+	t_bench	bench;
+}	t_push_swap;
+
+void	ps_sa(t_push_swap *stack);
+void	ps_sb(t_push_swap *stack);
+void	ps_ss(t_push_swap *stack);
+void	ps_pa(t_push_swap *stack);
+void	ps_pb(t_push_swap *stack);
+void	ps_ra(t_push_swap *stack);
+void	ps_rb(t_push_swap *stack);
+void	ps_rr(t_push_swap *stack);
+void	ps_rra(t_push_swap *stack);
+void	ps_rrb(t_push_swap *stack);
+void	ps_rrr(t_push_swap *stack);
+void	init_config(t_config *config);
+void	init_bench(t_push_swap *a);
+int		parse_flag(char *arg, t_config *config);
+int		skip_flags(int argc, char **argv, t_config *config);
+t_algo	dispatch_algo(double disorder, t_algo algo);
+double	compute_disorder(t_stack *a);
+int		find_min_index(t_stack *a);
+void	rotate_to_top(t_push_swap *stack, int p);
+void	simple_sort(t_push_swap *stack);
+int		get_rank(t_stack *a, int i);
+int		compute_ranks(t_stack *a);
+int		int_sqrt(int n);
+int		get_chunk_size(int n);
+int		find_in_chunk(t_stack *a, int chunk, int chunk_size);
+void	push_chunk(t_push_swap *stack, int chunk, int chunk_size);
+void	push_all_chunks(t_push_swap *stack, int chunk_size);
+int		find_max_index(t_stack *a);
+void	rotate_to_top_b(t_push_swap *stack, int p);
+void	pull_back(t_push_swap *stack);
+int		medium_sort(t_push_swap *stack);
+int		run_strategy(t_push_swap *stack, t_config *config);
+int		is_sorted(t_stack lst);
+int		count_options(char **lst);
+int		init_valid(int count, int index);
+int		satoi(char *str, int *result);
+int		radix(t_push_swap *stack);
+
+#endif
+
+========== ./operation1.c ==========
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   operation1.c                                       :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: mhinojos <mhinojos@student.42lausanne.c    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/10/30 09:08:24 by mhinojos          #+#    #+#             */
+/*   Updated: 2026/11/12 01:57:45 by mhinojos         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "push_swap.h"
+
+void	ps_sa(t_push_swap *stack)
+{
+	int	temp;
+
+	if (stack->a.size < 2)
+		return ;
+	temp = stack->a.data[0];
+	stack->a.data[0] = stack->a.data[1];
+	stack->a.data[1] = temp;
+	write(1, "sa\n", 3);
+	stack->bench.sa++;
+}
+
+void	ps_sb(t_push_swap *stack)
+{
+	int	temp;
+
+	if (stack->b.size < 2)
+		return ;
+	temp = stack->b.data[0];
+	stack->b.data[0] = stack->b.data[1];
+	stack->b.data[1] = temp;
+	write(1, "sb\n", 3);
+	stack->bench.sb++;
+}
+
+void	ps_ss(t_push_swap *stack)
+{
+	int	temp;
+	int	ok;
+
+	ok = 0;
+	if (stack->a.size >= 2)
+	{
+		temp = stack->a.data[0];
+		stack->a.data[0] = stack->a.data[1];
+		stack->a.data[1] = temp;
+		ok = 1;
+	}
+	if (stack->b.size >= 2)
+	{
+		temp = stack->b.data[0];
+		stack->b.data[0] = stack->b.data[1];
+		stack->b.data[1] = temp;
+		ok = 1;
+	}
+	if (ok == 1)
+	{
+		write(1, "ss\n", 3);
+		stack->bench.ss++;
+	}
+}
+
+void	ps_pa(t_push_swap *stack)
+{
+	int	i;
+
+	i = stack->a.size;
+	if (stack->b.size <= 0)
+		return ;
+	while (i > 0)
+	{
+		stack->a.data[i] = stack->a.data[i - 1];
+		i--;
+	}
+	stack->a.data[i] = stack->b.data[0];
+	stack->a.size += 1;
+	stack->b.size -= 1;
+	i = 0;
+	while (i < stack->b.size)
+	{
+		stack->b.data[i] = stack->b.data[i + 1];
+		i++;
+	}
+	write(1, "pa\n", 3);
+	stack->bench.pa++;
+}
+
+void	ps_pb(t_push_swap *stack)
+{
+	int	i;
+
+	i = stack->b.size;
+	if (stack->a.size <= 0)
+		return ;
+	while (i > 0)
+	{
+		stack->b.data[i] = stack->b.data[i - 1];
+		i--;
+	}
+	stack->b.data[i] = stack->a.data[0];
+	stack->b.size += 1;
+	stack->a.size -= 1;
+	i = 0;
+	while (i < stack->a.size)
+	{
+		stack->a.data[i] = stack->a.data[i + 1];
+		i++;
+	}
+	write(1, "pb\n", 3);
+	stack->bench.pb++;
+}
+
+========== ./utils.c ==========
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   utils.c                                            :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: mhinojos <mhinojos@student.42lausanne.c    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/03 00:59:17 by lcamp             #+#    #+#             */
+/*   Updated: 2026/11/12 01:42:31 by mhinojos         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "push_swap.h"
+
+int	is_sorted(t_stack lst)
+{
+	int	i;
+
+	i = 0;
+	while (i < lst.size - 1)
+	{
+		if (lst.data[i] > lst.data[i + 1])
+			return (0);
+		i++;
+	}
+	return (1);
+}
+
+void	init_options(char **options)
+{
+	options[0] = "--simple";
+	options[1] = "--medium";
+	options[2] = "--complex";
+	options[3] = "--adaptive";
+	options[4] = "--bench";
+	options[5] = NULL;
+}
+
+int	init_valid(int count, int index)
+{
+	if (count == 1 && index < 4)
+		return (4);
+	if (index < 4)
+		return (count + 1);
+	else
+		return (count + 2);
+}
+
+int	count_options(char **lst)
+{
+	int		i;
+	int		j;
+	int		count;
+	char	*options[6];
+
+	i = 1;
+	count = 0;
+	init_options(options);
+	while (lst[i])
+	{
+		j = 0;
+		while (options[j] && ft_strncmp(lst[i], options[j],
+				ft_strlen(options[j]) + 1) != 0)
+			j++;
+		if (options[j] && i == 1 + (count > 0))
+			count = init_valid(count, j);
+		else if (satoi(lst[i], &j) == 0)
+			return (-1);
+		i++;
+	}
+	if (count > 3)
+		return (-1);
+	if (count > 1)
+		return (count - 1);
+	return (count);
+}
+
+void	init_bench(t_push_swap *a)
+{
+	ft_bzero(&a->bench, sizeof(a->bench));
+}
+
+========== ./medium2.c ==========
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   medium2.c                                          :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/27 23:08:22 by lcamp             #+#    #+#             */
+/*   Updated: 2026/11/28 00:02:59 by lcamp            ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "push_swap.h"
+
+/* Position du premier element de a appartenant au chunk,
+ou -1 s'il n'y en a plus. */
+int	find_in_chunk(t_stack *a, int chunk, int chunk_size)
+{
+	int	i;
+
+	i = 0;
+	while (i < a->size)
+	{
+		if (a->data[i] / chunk_size == chunk)
+			return (i);
+		i++;
+	}
+	return (-1);
+}
+
+/* Pousse dans b tous les elements de a appartenant au chunk donne. */
+void	push_chunk(t_push_swap *stack, int chunk, int chunk_size)
+{
+	int	p;
+
+	p = find_in_chunk(&stack->a, chunk, chunk_size);
+	while (p != -1)
+	{
+		rotate_to_top(stack, p);
+		ps_pb(stack);
+		p = find_in_chunk(&stack->a, chunk, chunk_size);
+	}
+}
+
+/* Pousse tous les chunks dans b, du plus petit au plus grand. */
+void	push_all_chunks(t_push_swap *stack, int chunk_size)
+{
+	int	nb_chunks;
+	int	chunk;
+
+	nb_chunks = (stack->a.size + chunk_size - 1) / chunk_size;
+	chunk = 0;
+	while (chunk < nb_chunks)
+	{
+		push_chunk(stack, chunk, chunk_size);
+		chunk++;
+	}
+}
+
+/* Position du plus grand element de la pile. */
+int	find_max_index(t_stack *a)
+{
+	int	i;
+	int	max;
+
+	i = 1;
+	max = 0;
+	if (a->size <= 0)
+		return (0);
+	while (i < a->size)
+	{
+		if (a->data[i] > a->data[max])
+			max = i;
+		i++;
+	}
+	return (max);
+}
+
+/* Amene l'element en position p en haut de b (rb ou rrb, le moins cher). */
+void	rotate_to_top_b(t_push_swap *stack, int p)
+{
+	int	count;
+
+	if (p <= (stack->b.size - p))
+	{
+		count = p;
+		while (count)
+		{
+			ps_rb(stack);
+			count--;
+		}
+	}
+	else
+	{
+		count = stack->b.size - p;
+		while (count)
+		{
+			ps_rrb(stack);
+			count--;
+		}
+	}
+}
+
+========== ./simple.c ==========
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   simple.c                                           :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/10/31 14:05:54 by lcamp             #+#    #+#             */
+/*   Updated: 2026/11/27 10:09:25 by lcamp            ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "push_swap.h"
+
+int	find_min_index(t_stack *a)
+{
+	int	i;
+	int	min;
+
+	i = 1;
+	min = 0;
+	if (a->size <= 0)
+		return (0);
+	while (i < a->size)
+	{
+		if (a->data[i] < a->data[min])
+			min = i;
+		i++;
+	}
+	return (min);
+}
+
+void	rotate_to_top(t_push_swap *stack, int p)
+{
+	int	count;
+
+	if (p <= (stack->a.size - p))
+	{
+		count = p;
+		while (count)
+		{
+			ps_ra(stack);
+			count--;
+		}
+	}
+	else
+	{
+		count = stack->a.size - p;
+		while (count)
+		{
+			ps_rra(stack);
+			count--;
+		}
+	}
+}
+
+void	simple_sort(t_push_swap *stack)
+{
+	int	p;
+
+	while (stack->a.size > 0)
+	{
+		p = find_min_index(&stack->a);
+		rotate_to_top(stack, p);
+		ps_pb(stack);
+	}
+	while (stack->b.size > 0)
+		ps_pa(stack);
+}
+
+========== ./push_swap.c ==========
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   push_swap.c                                        :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/10/30 03:01:04 by mhinojos          #+#    #+#             */
+/*   Updated: 2026/11/28 00:09:40 by lcamp            ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "push_swap.h"
+#include <limits.h>
+#include <unistd.h>
+
+static int	checkoverflow(long nb, int next, int isnegative)
+{
+	long	limit;
+
+	limit = INT_MAX;
+	if (isnegative == -1)
+		limit = limit + 1;
+	if ((limit - next) / 10 < nb)
+		return (0);
+	return (1);
+}
+
+int	satoi(char *str, int *result)
+{
+	int		i;
+	int		isnegative;
+	long	longresult;
+
+	i = 0;
+	longresult = 0;
+	isnegative = 1;
+	if (!str[i] || ((str[i] == '-' || str[i] == '+') && !str[i + 1]))
+		return (0);
+	if (str[i] == '-' || str[i] == '+')
+	{
+		if (str[i++] == '-')
+			isnegative = -1;
+	}
+	while (str[i] && (str[i] >= '0' && str[i] <= '9'))
+	{
+		if (!checkoverflow(longresult, str[i] - '0', isnegative))
+			return (0);
+		longresult = longresult * 10 + (str[i++] - '0');
+	}
+	if (str[i] && (str[i] < '0' || str[i] > '9'))
+		return (0);
+	(*result) = (int)(longresult * isnegative);
+	return (1);
+}
+
+static int	fillstack(int *data, int size, char **argv, int start)
+{
+	int	i;
+	int	j;
+	int	value;
+
+	i = 0;
+	while (i < size - start)
+	{
+		if (!satoi(argv[start + i], &value))
+			return (0);
+		j = 0;
+		while (j < i)
+		{
+			if (data[j] == value)
+				return (0);
+			j++;
+		}
+		data[i++] = value;
+	}
+	return (1);
+}
+
+static int	init_stack(t_push_swap *stack, int argc, int start)
+{
+	if (start == argc)
+		return (0);
+	(*stack).a.data = malloc (sizeof (int) * (argc - start));
+	if (!(*stack).a.data)
+		return (0);
+	(*stack).b.data = malloc (sizeof (int) * (argc - start));
+	if (!(*stack).b.data)
+	{
+		free((*stack).a.data);
+		return (0);
+	}
+	(*stack).a.size = argc - start;
+	(*stack).b.size = 0;
+	return (1);
+}
+
+int	main(int argc, char **argv)
+{
+	t_push_swap	stack;
+	t_config	config;
+	int			options;
+	int			start;
+
+	if (argc < 2)
+		return (0);
+	init_config(&config);
+	init_bench(&stack);
+	options = count_options(argv);
+	if (options == -1)
+		return (write(2, "Error\n", 6), 0);
+	start = skip_flags(argc, argv, &config);
+	if (init_stack(&stack, argc, start) == 0)
+		return (0);
+	if (fillstack(stack.a.data, argc, argv, start) == 0)
+		return (write(2, "Error\n", 6),
+			free(stack.a.data), free(stack.b.data), 0);
+	if (!run_strategy(&stack, &config))
+		write(2, "Error\n", 6);
+	free(stack.a.data);
+	free(stack.b.data);
+	return (0);
+}
+
+========== ./adaptive.c ==========
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   adaptive.c                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/10/31 14:05:29 by lcamp             #+#    #+#             */
+/*   Updated: 2026/11/28 00:08:39 by lcamp            ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "push_swap.h"
+
+t_algo	dispatch_algo(double disorder, t_algo algo)
+{
+	if (algo != ALGO_ADAPTIVE)
+		return (algo);
+	if (disorder < 0.2)
+		return (ALGO_SIMPLE);
+	if (disorder < 0.5)
+		return (ALGO_MEDIUM);
+	return (ALGO_COMPLEX);
+}
+
+/* Calcule le desordre, choisit l'algo, lance la strategie. 0 si erreur. */
+int	run_strategy(t_push_swap *stack, t_config *config)
+{
+	double	disorder;
+	t_algo	algo;
+
+	if (is_sorted(stack->a))
+		return (1);
+	disorder = compute_disorder(&stack->a);
+	algo = dispatch_algo(disorder, config->algo);
+	if (algo == ALGO_SIMPLE)
+		simple_sort(stack);
+	else if (algo == ALGO_MEDIUM)
+		return (medium_sort(stack));
+	else if (algo == ALGO_COMPLEX)
+		return (radix(stack));
+	return (1);
+}
+
+========== ./medium.c ==========
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   medium.c                                           :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/10/31 14:05:38 by lcamp             #+#    #+#             */
+/*   Updated: 2026/11/28 00:01:36 by lcamp            ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "push_swap.h"
+
+/* Renvoie le nombre de valeurs plus petites que data[i] (son rang). */
+int	get_rank(t_stack *a, int i)
+{
+	int	rank;
+	int	j;
+
+	rank = 0;
+	j = 0;
+	while (j < a->size)
+	{
+		if (a->data[j] < a->data[i])
+			rank++;
+		j++;
+	}
+	return (rank);
+}
+
+/* Remplace chaque valeur de la pile par son rang (0 a n-1). */
+int	compute_ranks(t_stack *a)
+{
+	int	*ranks;
+	int	i;
+
+	ranks = malloc(sizeof(int) * a->size);
+	if (!ranks)
+		return (0);
+	i = 0;
+	while (i < a->size)
+	{
+		ranks[i] = get_rank(a, i);
+		i++;
+	}
+	i = 0;
+	while (i < a->size)
+	{
+		a->data[i] = ranks[i];
+		i++;
+	}
+	free(ranks);
+	return (1);
+}
+
+/* Racine carree entiere de n (plus grand k tel que k * k <= n). */
+int	int_sqrt(int n)
+{
+	int	j;
+
+	j = 0;
+	while (((j + 1) * (j + 1)) <= n)
+		j++;
+	return (j);
+}
+
+/* Taille d'un chunk : environ sqrt(n), arrondie vers le haut, minimum 1. */
+int	get_chunk_size(int n)
+{
+	int	nb_chunks;
+
+	nb_chunks = int_sqrt(n);
+	if (nb_chunks == 0)
+		return (1);
+	return ((n + nb_chunks - 1) / nb_chunks);
+}
+
+========== ./operation3.c ==========
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   operation3.c                                       :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/10/30 10:55:14 by mhinojos          #+#    #+#             */
+/*   Updated: 2026/10/31 06:36:30 by lcamp            ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "push_swap.h"
+
+void	ps_rra(t_push_swap *stack)
+{
+	int	temp;
+	int	i;
+
+	i = stack->a.size - 1;
+	if (stack->a.size <= 1)
+		return ;
+	temp = stack->a.data[i];
+	while (i > 0)
+	{
+		stack->a.data[i] = stack->a.data[i - 1];
+		i--;
+	}
+	stack->a.data[i] = temp;
+	write(1, "rra\n", 4);
+	stack->bench.rra++;
+}
+
+void	ps_rrb(t_push_swap *stack)
+{
+	int	temp;
+	int	i;
+
+	i = stack->b.size - 1;
+	if (stack->b.size <= 1)
+		return ;
+	temp = stack->b.data[i];
+	while (i > 0)
+	{
+		stack->b.data[i] = stack->b.data[i - 1];
+		i--;
+	}
+	stack->b.data[i] = temp;
+	write(1, "rrb\n", 4);
+	stack->bench.rrb++;
+}
+
+static	void	complete_rrr(t_push_swap *stack)
+{
+	write(1, "rrr\n", 4);
+	stack->bench.rrr++;
+}
+
+void	ps_rrr(t_push_swap *stack)
+{
+	int	temp;
+	int	i;
+	int	ok;
+
+	ok = 0;
+	if (stack->a.size > 1)
+	{
+		i = stack->a.size - 1;
+		temp = stack->a.data[i];
+		while (i-- > 0)
+			stack->a.data[i + 1] = stack->a.data[i];
+		stack->a.data[i + 1] = temp;
+		ok = 1;
+	}
+	if (stack->b.size > 1)
+	{
+		i = stack->b.size - 1;
+		temp = stack->b.data[i];
+		while (i-- > 0)
+			stack->b.data[i + 1] = stack->b.data[i];
+		stack->b.data[i + 1] = temp;
+		ok = 1;
+	}
+	if (ok == 1)
+		complete_rrr(stack);
+}

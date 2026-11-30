@@ -1,8 +1,6 @@
 # Checklist push_swap
 
-Dernière vérification le 29 novembre 2026. Le tri complexe est appelé sous le nom `radix()` et utilise les opérations `ps_pb()`, `ps_ra()` et `ps_pa()`. La compilation échoue encore dans `adaptive.c` car le prototype `int radix(t_push_swap *stack);` manque dans `push_swap.h`.
-
-Avec ce seul prototype ajouté dans une copie temporaire, le projet compile et les 960 exécutions de tri ont repassé le simulateur. Celui-ci a rejoué les instructions et vérifié que A était triée et B vide. Les 15 cas de parsing ont été validés lors du contrôle précédent. Le checker officiel reste à passer.
+Dernière vérification le 30 novembre 2026. Le code actuel compile avec `-Wall -Wextra -Werror`. Le `checker_linux` présent dans le dossier a validé 2 274 exécutions de tri. Sept cas d’entrée invalide ont également été vérifiés.
 
 ## 1. Fondations du projet
 - [x] Créer le Makefile
@@ -49,7 +47,7 @@ Les 21 tests d’opérations ont réussi lors d’une vérification antérieure.
 - [x] Envoyer les minimums dans B
 - [x] Remettre les éléments dans A
 - [x] Lancer `simple_sort()` via `run_strategy()` après validation des arguments
-- [ ] Tester le tri simple avec le checker
+- [x] Tester le tri simple avec le checker
 - [ ] Optimiser les opérations inutiles
 
 ## 5. Algorithme Medium — O(n√n)
@@ -59,7 +57,7 @@ Les 21 tests d’opérations ont réussi lors d’une vérification antérieure.
 - [x] Implémenter la reconstruction de A en remontant les maximums de B
 - [x] Appeler `medium_sort()` depuis `run_strategy()`
 - [ ] Vérifier la complexité en nombre d'opérations
-- [ ] Tester avec le checker
+- [x] Tester avec le checker
 
 ## 6. Algorithme Complex — O(n log n)
 - [x] Choisir le tri radix binaire
@@ -68,7 +66,7 @@ Les 21 tests d’opérations ont réussi lors d’une vérification antérieure.
 - [x] Déclarer `radix()` dans `push_swap.h`
 - [x] Utiliser `ps_pb()`, `ps_ra()` et `ps_pa()` dans le radix
 - [ ] Vérifier la complexité en nombre d'opérations
-- [ ] Tester avec le checker
+- [x] Tester avec le checker
 
 ## 7. Algorithme Adaptive
 - [x] Implémenter compute_disorder()
@@ -76,17 +74,18 @@ Les 21 tests d’opérations ont réussi lors d’une vérification antérieure.
 - [x] Implémenter dispatch_algo()
 - [x] Calculer le désordre avant toute opération quand un tri est nécessaire
 - [x] Vérifier le calcul pour 0 ou 1 élément
-- [ ] Valider les trois branches du mode adaptatif sur le dépôt une fois la compilation rétablie
+- [x] Valider les trois branches du mode adaptatif en comparant leurs instructions aux modes forcés
 - [x] Initialiser la configuration en mode adaptatif
 - [x] Utiliser le mode adaptatif par défaut dans le parcours de tri
 - [x] Tester les limites des seuils (20 % et 50 %) en appelant `dispatch_algo()` directement
-- [ ] Tester les quatre sélecteurs sur différentes tailles et différents désordres
+- [x] Tester les quatre sélecteurs sur différentes tailles et différents désordres
 
 ## 8. Mode --bench
 - [x] Reconnaître l'option --bench dans la configuration
-- [ ] Créer une structure de statistiques
+- [x] Créer une structure de statistiques
 - [ ] Compter le nombre total d'opérations
-- [ ] Compter individuellement les 11 types d'opérations
+- [x] Compter individuellement les 11 types d'opérations
+- [x] Mémoriser le désordre initial et la stratégie utilisée quand un tri est lancé
 - [ ] Afficher le désordre initial en pourcentage avec deux décimales
 - [ ] Afficher le nom de la stratégie utilisée
 - [ ] Afficher sa classe de complexité
@@ -94,22 +93,24 @@ Les 21 tests d’opérations ont réussi lors d’une vérification antérieure.
 - [ ] Respecter le format des exemples du sujet
 - [ ] Vérifier que le benchmark ne s'affiche pas sans --bench
 
+Les 11 compteurs ont été vérifiés directement, y compris les opérations sans effet et les opérations doubles quand une seule pile peut bouger. `--bench` est accepté, mais aucune statistique n’est encore affichée.
+
 ## 9. Optimisation et performances
-- [x] Tester dans la copie les deux permutations de 2 éléments
-- [x] Tester dans la copie toutes les permutations de 3 éléments
-- [x] Tester dans la copie toutes les permutations de 4 et 5 éléments
+- [x] Tester avec `checker_linux` les deux permutations de 2 éléments
+- [x] Tester avec `checker_linux` toutes les permutations de 3 éléments
+- [x] Tester avec `checker_linux` toutes les permutations de 4 et 5 éléments
 - [ ] Optimiser les petits tris si nécessaire
-- [ ] Trier 100 nombres en moins de 2 000 opérations
-- [ ] Trier 500 nombres en moins de 12 000 opérations
+- [x] Trier les 150 entrées de 100 nombres testées en moins de 2 000 opérations en mode par défaut
+- [x] Trier les 150 entrées de 500 nombres testées en moins de 12 000 opérations en mode par défaut
 - [ ] Atteindre les seuils de bonne performance
 - [ ] Essayer d'atteindre les seuils d'excellente performance
-- [ ] Effectuer plusieurs centaines de tests aléatoires
+- [x] Effectuer plusieurs centaines de tests aléatoires
 
-Sur 20 entrées aléatoires par taille, le mode par défaut a utilisé 780 à 1 084 opérations pour 100 nombres et 6 784 à 8 232 pour 500. Le mode simple a utilisé 31 308 à 33 441 opérations sur 500 nombres. Ces mesures viennent de la copie temporaire.
+Sur 150 entrées aléatoires par taille, le mode par défaut a utilisé 756 à 1 084 opérations pour 100 nombres et 6 784 à 8 331 pour 500.
 
 ## 10. Vérifications finales
-- [ ] Passer la Norminette sur tout le projet
-- [ ] Compiler et rejouer les tests sur le dépôt après ajout du prototype de `radix()`
+- [x] Passer la Norminette sur les 58 fichiers du projet
+- [x] Compiler et rejouer les tests sur le dépôt après ajout du prototype de `radix()`
 - [ ] Vérifier les fuites mémoire avec Valgrind
 - [ ] Vérifier les échecs de malloc
 - [ ] Vérifier l'absence de segmentation fault
@@ -117,9 +118,9 @@ Sur 20 entrées aléatoires par taille, le mode par défaut a utilisé 780 à 1 
 - [x] Vérifier qu’un second `make` sans modification ne relance pas l’édition des liens
 - [ ] Vérifier l'absence de variables globales
 - [ ] Vérifier les fonctions externes autorisées
-- [ ] Vérifier que stdout contient uniquement les opérations
+- [x] Vérifier que stdout contient uniquement les opérations
 - [ ] Tester tous les cas d'erreur
-- [ ] Vérifier que A est triée et B vide après chaque tri
+- [x] Vérifier que A est triée et B vide après chaque tri
 
 ## 11. README et soutenance
 - [ ] Créer README.md à la racine

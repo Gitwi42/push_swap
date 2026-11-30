@@ -22,6 +22,7 @@ void	ps_sa(t_push_swap *stack)
 	stack->a.data[0] = stack->a.data[1];
 	stack->a.data[1] = temp;
 	write(1, "sa\n", 3);
+	stack->bench.sa++;
 }
 
 void	ps_sb(t_push_swap *stack)
@@ -34,6 +35,7 @@ void	ps_sb(t_push_swap *stack)
 	stack->b.data[0] = stack->b.data[1];
 	stack->b.data[1] = temp;
 	write(1, "sb\n", 3);
+	stack->bench.sb++;
 }
 
 void	ps_ss(t_push_swap *stack)
@@ -57,7 +59,10 @@ void	ps_ss(t_push_swap *stack)
 		ok = 1;
 	}
 	if (ok == 1)
+	{
 		write(1, "ss\n", 3);
+		stack->bench.ss++;
+	}
 }
 
 void	ps_pa(t_push_swap *stack)
@@ -82,6 +87,7 @@ void	ps_pa(t_push_swap *stack)
 		i++;
 	}
 	write(1, "pa\n", 3);
+	stack->bench.pa++;
 }
 
 void	ps_pb(t_push_swap *stack)
@@ -106,4 +112,5 @@ void	ps_pb(t_push_swap *stack)
 		i++;
 	}
 	write(1, "pb\n", 3);
+	stack->bench.pb++;
 }
