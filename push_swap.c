@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   push_swap.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
+/*   By: mhinojos <mhinojos@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 03:01:04 by mhinojos          #+#    #+#             */
-/*   Updated: 2026/11/28 00:09:40 by lcamp            ###   ########.fr       */
+/*   Updated: 2026/11/30 19:07:09 by mhinojos         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -117,6 +117,8 @@ int	main(int argc, char **argv)
 			free(stack.a.data), free(stack.b.data), 0);
 	if (!run_strategy(&stack, &config))
 		write(2, "Error\n", 6);
+	else if (config.bench)
+		print_bench(stack.bench);
 	free(stack.a.data);
 	free(stack.b.data);
 	return (0);

@@ -1,6 +1,6 @@
 # Checklist push_swap
 
-Dernière vérification le 30 novembre 2026. Le code actuel compile avec `-Wall -Wextra -Werror`. Le `checker_linux` présent dans le dossier a validé 2 274 exécutions de tri. Sept cas d’entrée invalide ont également été vérifiés.
+Dernière vérification le 30 novembre 2026. Le code de travail compile avec `-Wall -Wextra -Werror` et la Norminette passe sur les 59 fichiers. Le nouveau `bench.c` est présent localement et n’est pas encore suivi par Git. Sur 960 exécutions couvrant le mode par défaut et les quatre sélecteurs, `checker_linux` a validé les tris et les rapports `--bench` concordent avec les opérations émises. La campagne précédente avait validé 2 274 exécutions de tri et sept cas d’entrée invalide.
 
 ## 1. Fondations du projet
 - [x] Créer le Makefile
@@ -83,17 +83,17 @@ Les 21 tests d’opérations ont réussi lors d’une vérification antérieure.
 ## 8. Mode --bench
 - [x] Reconnaître l'option --bench dans la configuration
 - [x] Créer une structure de statistiques
-- [ ] Compter le nombre total d'opérations
+- [x] Compter le nombre total d'opérations
 - [x] Compter individuellement les 11 types d'opérations
-- [x] Mémoriser le désordre initial et la stratégie utilisée quand un tri est lancé
-- [ ] Afficher le désordre initial en pourcentage avec deux décimales
-- [ ] Afficher le nom de la stratégie utilisée
-- [ ] Afficher sa classe de complexité
-- [ ] Afficher les statistiques après le tri sur stderr
+- [x] Mémoriser le désordre initial et la stratégie sélectionnée, y compris pour une entrée déjà triée
+- [x] Afficher le désordre initial en pourcentage avec deux décimales
+- [x] Afficher le nom de la stratégie utilisée
+- [x] Afficher sa classe de complexité
+- [x] Afficher les statistiques après le tri sur stderr
 - [ ] Respecter le format des exemples du sujet
-- [ ] Vérifier que le benchmark ne s'affiche pas sans --bench
+- [x] Vérifier que le benchmark ne s'affiche pas sans --bench
 
-Les 11 compteurs ont été vérifiés directement, y compris les opérations sans effet et les opérations doubles quand une seule pile peut bouger. `--bench` est accepté, mais aucune statistique n’est encore affichée.
+Les 960 rapports ont été comparés à stdout pour le total et les 11 compteurs. Le désordre arrondi et la stratégie sélectionnée ont également été vérifiés. Une entrée déjà triée donne un rapport à zéro opération. Avec des options seules, le programme quitte sans rapport. Le format exact reste à comparer aux exemples du sujet.
 
 ## 9. Optimisation et performances
 - [x] Tester avec `checker_linux` les deux permutations de 2 éléments
@@ -109,7 +109,8 @@ Les 11 compteurs ont été vérifiés directement, y compris les opérations san
 Sur 150 entrées aléatoires par taille, le mode par défaut a utilisé 756 à 1 084 opérations pour 100 nombres et 6 784 à 8 331 pour 500.
 
 ## 10. Vérifications finales
-- [x] Passer la Norminette sur les 58 fichiers du projet
+- [ ] Ajouter `bench.c` aux fichiers suivis avant le prochain commit
+- [x] Passer la Norminette sur les 59 fichiers du projet
 - [x] Compiler et rejouer les tests sur le dépôt après ajout du prototype de `radix()`
 - [ ] Vérifier les fuites mémoire avec Valgrind
 - [ ] Vérifier les échecs de malloc

@@ -277,16 +277,115 @@ double	compute_disorder(t_stack *a)
 	return ((double)mistakes / total_pairs);
 }
 
+========== ./bench.c ==========
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   bench.c                                            :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: mhinojos <mhinojos@student.42lausanne.c    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/30 18:07:19 by mhinojos          #+#    #+#             */
+/*   Updated: 2026/11/30 19:04:30 by mhinojos         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "push_swap.h"
+
+void	init_bench(t_push_swap *a)
+{
+	ft_bzero(&a->bench, sizeof(a->bench));
+}
+
+static int	count_ops(t_bench bench)
+{
+	int	ops;
+
+	ops = bench.sa;
+	ops += bench.sb;
+	ops += bench.ss;
+	ops += bench.pa;
+	ops += bench.pb;
+	ops += bench.ra;
+	ops += bench.rb;
+	ops += bench.rr;
+	ops += bench.rra;
+	ops += bench.rrb;
+	ops += bench.rrr;
+	return (ops);
+}
+
+static void	print_disorder(t_bench bench)
+{
+	int	disorder;
+
+	disorder = (int)(bench.disorder * 10000 + 0.5);
+	ft_putstr_fd("[bench] disorder: ", 2);
+	ft_putnbr_fd(disorder / 100, 2);
+	ft_putchar_fd('.', 2);
+	if (disorder % 100 < 10)
+		ft_putnbr_fd(0, 2);
+	ft_putnbr_fd(disorder % 100, 2);
+	ft_putstr_fd("%\n", 2);
+}
+
+static void	print_ops(t_bench bench)
+{
+	ft_putstr_fd("[bench]", 2);
+	ft_putstr_fd(" sa: ", 2);
+	ft_putnbr_fd(bench.sa, 2);
+	ft_putstr_fd(" sb: ", 2);
+	ft_putnbr_fd(bench.sb, 2);
+	ft_putstr_fd(" ss: ", 2);
+	ft_putnbr_fd(bench.ss, 2);
+	ft_putstr_fd(" pa: ", 2);
+	ft_putnbr_fd(bench.pa, 2);
+	ft_putstr_fd(" pb: ", 2);
+	ft_putnbr_fd(bench.pb, 2);
+	ft_putstr_fd("\n[bench]", 2);
+	ft_putstr_fd(" ra: ", 2);
+	ft_putnbr_fd(bench.ra, 2);
+	ft_putstr_fd(" rb: ", 2);
+	ft_putnbr_fd(bench.rb, 2);
+	ft_putstr_fd(" rr: ", 2);
+	ft_putnbr_fd(bench.rr, 2);
+	ft_putstr_fd(" rra: ", 2);
+	ft_putnbr_fd(bench.rra, 2);
+	ft_putstr_fd(" rrb: ", 2);
+	ft_putnbr_fd(bench.rrb, 2);
+	ft_putstr_fd(" rrr: ", 2);
+	ft_putnbr_fd(bench.rrr, 2);
+	ft_putchar_fd('\n', 2);
+}
+
+void	print_bench(t_bench bench)
+{
+	int	ops;
+
+	ops = count_ops(bench);
+	print_disorder(bench);
+	if (bench.algo == ALGO_COMPLEX)
+		ft_putstr_fd("[bench] strategy: Complex / O(n log n)\n", 2);
+	else if (bench.algo == ALGO_MEDIUM)
+		ft_putstr_fd("[bench] strategy: Medium / O(n √ n)\n", 2);
+	else
+		ft_putstr_fd("[bench] strategy: Simple / O(n2)\n", 2);
+	ft_putstr_fd("[bench] total_ops:   ", 2);
+	ft_putnbr_fd(ops, 2);
+	ft_putchar_fd('\n', 2);
+	print_ops(bench);
+}
+
 ========== ./Makefile ==========
 # **************************************************************************** #
 #                                                                              #
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+         #
+#    By: mhinojos <mhinojos@student.42lausanne.c    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/30 10:53:41 by mhinojos          #+#    #+#              #
-#    Updated: 2026/11/28 00:04:20 by lcamp            ###   ########.fr        #
+#    Updated: 2026/11/30 19:05:20 by mhinojos         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -294,7 +393,7 @@ NAME = push_swap
 
 SRCS = push_swap.c operation1.c operation2.c operation3.c \
 		simple.c utils.c medium.c medium2.c medium3.c disorder.c \
-		config.c adaptive.c complex.c
+		config.c adaptive.c complex.c bench.c
 
 OBJS = $(SRCS:.c=.o)
 
@@ -328,10 +427,10 @@ re: fclean all
 /*                                                        :::      ::::::::   */
 /*   push_swap.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
+/*   By: mhinojos <mhinojos@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 03:04:45 by mhinojos          #+#    #+#             */
-/*   Updated: 2026/11/28 00:10:40 by lcamp            ###   ########.fr       */
+/*   Updated: 2026/11/30 19:08:35 by mhinojos         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -364,17 +463,19 @@ typedef struct s_stack
 
 typedef struct s_bench
 {
-	int	sa;
-	int	sb;
-	int	ss;
-	int	pa;
-	int	pb;
-	int	ra;
-	int	rb;
-	int	rr;
-	int	rra;
-	int	rrb;
-	int	rrr;
+	int		sa;
+	int		sb;
+	int		ss;
+	int		pa;
+	int		pb;
+	int		ra;
+	int		rb;
+	int		rr;
+	int		rra;
+	int		rrb;
+	int		rrr;
+	double	disorder;
+	t_algo	algo;
 }	t_bench;
 
 typedef struct s_push_swap
@@ -397,6 +498,7 @@ void	ps_rrb(t_push_swap *stack);
 void	ps_rrr(t_push_swap *stack);
 void	init_config(t_config *config);
 void	init_bench(t_push_swap *a);
+void	print_bench(t_bench bench);
 int		parse_flag(char *arg, t_config *config);
 int		skip_flags(int argc, char **argv, t_config *config);
 t_algo	dispatch_algo(double disorder, t_algo algo);
@@ -551,7 +653,7 @@ void	ps_pb(t_push_swap *stack)
 /*   By: mhinojos <mhinojos@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/03 00:59:17 by lcamp             #+#    #+#             */
-/*   Updated: 2026/11/12 01:42:31 by mhinojos         ###   ########.fr       */
+/*   Updated: 2026/11/30 18:09:18 by mhinojos         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -618,11 +720,6 @@ int	count_options(char **lst)
 	if (count > 1)
 		return (count - 1);
 	return (count);
-}
-
-void	init_bench(t_push_swap *a)
-{
-	ft_bzero(&a->bench, sizeof(a->bench));
 }
 
 ========== ./medium2.c ==========
@@ -806,10 +903,10 @@ void	simple_sort(t_push_swap *stack)
 /*                                                        :::      ::::::::   */
 /*   push_swap.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
+/*   By: mhinojos <mhinojos@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 03:01:04 by mhinojos          #+#    #+#             */
-/*   Updated: 2026/11/28 00:09:40 by lcamp            ###   ########.fr       */
+/*   Updated: 2026/11/30 19:07:09 by mhinojos         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -920,6 +1017,8 @@ int	main(int argc, char **argv)
 			free(stack.a.data), free(stack.b.data), 0);
 	if (!run_strategy(&stack, &config))
 		write(2, "Error\n", 6);
+	else if (config.bench)
+		print_bench(stack.bench);
 	free(stack.a.data);
 	free(stack.b.data);
 	return (0);
@@ -954,18 +1053,15 @@ t_algo	dispatch_algo(double disorder, t_algo algo)
 /* Calcule le desordre, choisit l'algo, lance la strategie. 0 si erreur. */
 int	run_strategy(t_push_swap *stack, t_config *config)
 {
-	double	disorder;
-	t_algo	algo;
-
+	stack->bench.disorder = compute_disorder(&stack->a);
+	stack->bench.algo = dispatch_algo(stack->bench.disorder, config->algo);
 	if (is_sorted(stack->a))
 		return (1);
-	disorder = compute_disorder(&stack->a);
-	algo = dispatch_algo(disorder, config->algo);
-	if (algo == ALGO_SIMPLE)
+	if (stack->bench.algo == ALGO_SIMPLE)
 		simple_sort(stack);
-	else if (algo == ALGO_MEDIUM)
+	else if (stack->bench.algo == ALGO_MEDIUM)
 		return (medium_sort(stack));
-	else if (algo == ALGO_COMPLEX)
+	else if (stack->bench.algo == ALGO_COMPLEX)
 		return (radix(stack));
 	return (1);
 }

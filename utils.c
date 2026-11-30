@@ -6,7 +6,7 @@
 /*   By: mhinojos <mhinojos@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/03 00:59:17 by lcamp             #+#    #+#             */
-/*   Updated: 2026/11/12 01:42:31 by mhinojos         ###   ########.fr       */
+/*   Updated: 2026/11/30 18:09:18 by mhinojos         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -73,9 +73,4 @@ int	count_options(char **lst)
 	if (count > 1)
 		return (count - 1);
 	return (count);
-}
-
-void	init_bench(t_push_swap *a)
-{
-	ft_bzero(&a->bench, sizeof(a->bench));
 }

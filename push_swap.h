@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   push_swap.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+        */
+/*   By: mhinojos <mhinojos@student.42lausanne.c    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 03:04:45 by mhinojos          #+#    #+#             */
-/*   Updated: 2026/11/28 00:10:40 by lcamp            ###   ########.fr       */
+/*   Updated: 2026/11/30 19:08:35 by mhinojos         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,6 +74,7 @@ void	ps_rrb(t_push_swap *stack);
 void	ps_rrr(t_push_swap *stack);
 void	init_config(t_config *config);
 void	init_bench(t_push_swap *a);
+void	print_bench(t_bench bench);
 int		parse_flag(char *arg, t_config *config);
 int		skip_flags(int argc, char **argv, t_config *config);
 t_algo	dispatch_algo(double disorder, t_algo algo);

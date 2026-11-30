@@ -3,10 +3,10 @@
 #                                                         :::      ::::::::    #
 #    Makefile                                           :+:      :+:    :+:    #
 #                                                     +:+ +:+         +:+      #
-#    By: lcamp <lcamp@student.42lausanne.ch>        +#+  +:+       +#+         #
+#    By: mhinojos <mhinojos@student.42lausanne.c    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/30 10:53:41 by mhinojos          #+#    #+#              #
-#    Updated: 2026/11/28 00:04:20 by lcamp            ###   ########.fr        #
+#    Updated: 2026/11/30 19:05:20 by mhinojos         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -14,7 +14,7 @@ NAME = push_swap
 
 SRCS = push_swap.c operation1.c operation2.c operation3.c \
 		simple.c utils.c medium.c medium2.c medium3.c disorder.c \
-		config.c adaptive.c complex.c
+		config.c adaptive.c complex.c bench.c
 
 OBJS = $(SRCS:.c=.o)
 

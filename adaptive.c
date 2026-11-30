@@ -26,10 +26,10 @@ t_algo	dispatch_algo(double disorder, t_algo algo)
 /* Calcule le desordre, choisit l'algo, lance la strategie. 0 si erreur. */
 int	run_strategy(t_push_swap *stack, t_config *config)
 {
-	if (is_sorted(stack->a))
-		return (1);
 	stack->bench.disorder = compute_disorder(&stack->a);
 	stack->bench.algo = dispatch_algo(stack->bench.disorder, config->algo);
+	if (is_sorted(stack->a))
+		return (1);
 	if (stack->bench.algo == ALGO_SIMPLE)
 		simple_sort(stack);
 	else if (stack->bench.algo == ALGO_MEDIUM)
